@@ -1,63 +1,61 @@
-# DevCleaner for macOS 🚀
+# DevCleaner 🚀
 
-A high-performance, ultra-lightweight native macOS storage cleaner built with **SwiftUI** and **Swift 6**.
+An ultra-lightweight, high-performance developer storage cleaner for **macOS** and **Windows**.
 
-Designed specifically for developers and power users on macOS to inspect, manage, and safely reclaim gigabytes of storage across **Developer Caches, Applications, and Large Folders/Files**.
-
----
-
-## 🌟 Key Capabilities
-
-### 1. 🛠 Developer Caches (Regeneration Safety Tiers)
-- **🟢 Free Tier (Silent Rebuild)**: Xcode DerivedData, Gradle caches, CocoaPods, Homebrew, pip, and project `build/` & `.dart_tool/` folders.
-- **🟠 Cheap Tier (Rebuilds on first use)**: iOS/watchOS DeviceSupport symbols, app update caches, and system/user logs.
-- **🔴 Real Loss Tier (Explicit Consent)**: Simulator device app sandboxes (`xcrun simctl erase all`), unavailable simulators.
-- **🔒 Protected Tier (Display only, NEVER deleted)**:
-  - `~/.pub-cache` (Dart dependencies for offline builds)
-  - `~/flutter` & `~/fvm` (Flutter SDK toolchains)
-  - `~/Library/Developer/Xcode/Archives` (Crash dSYMs for App Store builds)
-  - `~/Library/Application Support/MobileSync/Backup` (iOS device backups)
-
-### 2. 📦 Big Applications Finder
-- Scans `/Applications` and `~/Applications` for all installed `.app` packages.
-- Calculates exact bundle sizes, displays app icon, version, and last modified date.
-- Instant search filter by app name or bundle identifier.
-- One-click **"Reveal in Finder"** or safely move unneeded apps to **Trash**.
-- Automatic protection lock for macOS system applications.
-
-### 3. 📁 Heavy Folders & Large Files Finder
-- Analyzes disk consumers across `~`, `~/Library`, `~/Downloads`, `~/Documents`, `~/Desktop`, and `~/development`.
-- Filters by **"Folders Only"** or **"Files Only"**.
-- Configurable minimum size thresholds: **100 MB, 300 MB, 500 MB, 1 GB, 2 GB**.
-- Identifies heavy installers, disk images, and media: `.dmg`, `.pkg`, `.apk`, `.aab`, `.zip`, `.mov`, `.mp4`.
-- One-click **"Reveal in Finder"** to inspect or **"Move to Trash"**.
-
-### 4. 💽 Accurate Data Volume Inspection
-- Directly reads `/System/Volumes/Data` to prevent macOS's misleading `df -h /` sealed volume trap.
-- Real-time gauge showing Free, Used, and Total storage.
+Reclaim gigabytes of developer junk, intermediate build artifacts, package caches, and unneeded files without risking irreplaceable toolchains or project files.
 
 ---
 
-## 📁 Installation & Launch
+## 💻 Platforms Supported
 
-The app is built in release mode and available at:
+| Platform | Technology | Directory | Build Target |
+|---|---|---|---|
+| 🍎 **macOS** | Native SwiftUI & Swift 6 | Root (`/`) | `DevCleaner.app` / `.dmg` |
+| 🪟 **Windows** | Flutter Desktop (Fluent M3) | `devcleaner_windows/` | `DevCleaner.exe` |
 
-- **Desktop**: `~/Desktop/DevCleaner.app`
-- **Applications**: `~/Applications/DevCleaner.app`
-- **Source Code**: `~/development/Projects/SwiftUI/DevCleanerMac/`
+---
 
-### Open via Terminal:
+## 🌟 Common Architecture & Features
+
+1. **🛠 Developer Caches (Regeneration Safety Tiers)**
+   - **🟢 Free Tier (Silent Rebuild)**:
+     - **macOS**: Xcode DerivedData, CocoaPods, Homebrew, Gradle caches, pip, and Flutter `build/` & `.dart_tool/` folders.
+     - **Windows**: Gradle caches, NuGet package cache (`.nuget`), pip, npm-cache, Yarn, project `build\` & `.dart_tool\`, and `%TEMP%`.
+   - **🟠 Cheap Tier (Rebuilds on first use)**:
+     - **macOS**: iOS/watchOS DeviceSupport symbols, app update caches, and system/user logs.
+     - **Windows**: Visual Studio component cache, Windows user-mode crash dumps.
+   - **🔒 Protected Tier (Display only, NEVER deleted)**:
+     - Dart Pub Cache (`.pub-cache`)
+     - Flutter SDK toolchains
+     - Xcode Archives & iOS device backups
+
+2. **📦 Installed Applications Finder**
+   - Scans `/Applications` (macOS) or `C:\Program Files` & `AppData\Programs` (Windows).
+   - Real-time search filter and exact bundle/folder size calculation.
+   - One-click **"Reveal in Finder"** / **"Open in File Explorer"**.
+
+3. **📁 Heavy Folders & Large Files**
+   - Discovers heavy disk consumers across user home directories.
+   - Configurable minimum size thresholds: **100 MB, 300 MB, 500 MB, 1 GB, 2 GB**.
+   - Categorizes installers and heavy media (`.dmg`, `.pkg`, `.exe`, `.msi`, `.apk`, `.zip`, `.mp4`).
+
+4. **💽 Accurate Real Volume Inspection**
+   - **macOS**: Monitors `/System/Volumes/Data` directly to prevent the misleading sealed volume trap.
+   - **Windows**: Inspects `Local Disk (C:)` volume metrics in real-time.
+
+---
+
+## 🛠 Building
+
+### macOS Native App:
 ```bash
-open -a DevCleaner
-# or directly:
-open ~/Desktop/DevCleaner.app
+./build_app.sh
 ```
 
----
-
-## 🛠 Rebuilding from Source
-
-```bash
-cd ~/development/Projects/SwiftUI/DevCleanerMac
-./build_app.sh
+### Windows Flutter App:
+```powershell
+cd devcleaner_windows
+flutter run -d windows
+# Build release:
+flutter build windows --release
 ```
