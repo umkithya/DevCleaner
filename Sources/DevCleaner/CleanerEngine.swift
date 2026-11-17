@@ -122,13 +122,25 @@ public final class CleanerEngine: ObservableObject {
         let manager = self.diskManager
 
         let standardCandidates: [(name: String, path: String, category: String, tier: CleanTier, icon: String, note: String, rebuild: String)] = [
+            // Free Tier (Safe to delete, rebuilds automatically)
             ("Xcode DerivedData", "~/Library/Developer/Xcode/DerivedData", "Xcode", .free, "hammer.fill", "Cached intermediate build objects and indexes.", "Rebuilds silently on compilation."),
+            ("Python UV Cache", "~/.cache/uv", "Package Managers", .free, "terminal.fill", "Cached Python packages and wheels from uv.", "Silently rebuilds upon uv pip/run."),
+            ("NPM Package Cache", "~/.npm", "Package Managers", .free, "circle.hexagongrid.fill", "Downloaded packages and tarballs from npm registry.", "Silently re-downloads on npm install."),
+            ("Dart Analysis Server Cache", "~/.dartServer", "Flutter / Dart", .free, "handyman.fill", "AST indexes and symbol resolution caches for Dart & Flutter.", "Silently re-indexes on project open."),
             ("Gradle Caches", "~/.gradle/caches", "Android / Gradle", .free, "shippingbox.fill", "Downloaded artifacts, jars, and transform caches.", "Re-downloads dependencies automatically."),
             ("CocoaPods Cache", "~/Library/Caches/CocoaPods", "Package Managers", .free, "archivebox.fill", "Downloaded zip archives of CocoaPods specs.", "Re-downloads upon 'pod install'."),
             ("Homebrew Cache", "~/Library/Caches/Homebrew", "Package Managers", .free, "mug.fill", "Downloaded bottle tarballs for installed formulas.", "Re-downloads if bottles needed again."),
             ("Pip Cache", "~/Library/Caches/pip", "Package Managers", .free, "terminal.fill", "Cached Python wheel packages.", "Silently rebuilds upon 'pip install'."),
             ("Node-Gyp Cache", "~/Library/Caches/node-gyp", "Package Managers", .free, "circle.hexagongrid.fill", "Native C++ headers for NodeJS native addons.", "Re-downloads when rebuilding native node packages."),
+            ("NuGet Package Cache", "~/.nuget/packages", "Package Managers", .free, "shippingbox.fill", "Downloaded NuGet packages for .NET/C# projects.", "Re-downloads upon dotnet restore."),
+            ("Yarn Package Cache", "~/Library/Caches/Yarn", "Package Managers", .free, "shippingbox.fill", "Cached yarn package archives.", "Re-downloads on yarn install."),
+            ("SwiftPM Cache", "~/Library/Caches/org.swift.swiftpm", "Xcode", .free, "swift", "Cloned git repositories and artifact caches for SwiftPM.", "Re-downloads upon swift package resolve."),
+            ("Android Tools Cache", "~/.android/cache", "Android / Gradle", .free, "terminal.fill", "Temporary Android SDK and tools cache.", "Silently recreates on emulator launch."),
 
+            // Cheap Tier (Rebuilds upon next use, minor slowdown or re-download)
+            ("VS Code Workspace Storage", "~/Library/Application Support/Code/User/workspaceStorage", "App Caches", .cheap, "app.badge.fill", "Cached workspace states, editor indexes, and search cache.", "Silently re-indexes on workspace open."),
+            ("Claude Desktop Cache", "~/Library/Application Support/Claude/Cache", "App Caches", .cheap, "bubble.left.and.bubble.right.fill", "Cached conversation assets and desktop app cache.", "Re-downloads on app open."),
+            ("Chrome Browser Cache", "~/Library/Caches/Google/Chrome", "App Caches", .cheap, "network", "Cached web pages, images, and script assets.", "Re-downloads during browsing."),
             ("iOS DeviceSupport", "~/Library/Developer/Xcode/iOS DeviceSupport", "Xcode", .cheap, "iphone", "Symbolicated OS files from physical test devices.", "Slow first reconnect per physical device."),
             ("watchOS DeviceSupport", "~/Library/Developer/Xcode/watchOS DeviceSupport", "Xcode", .cheap, "applewatch", "Symbolicated watchOS system binaries.", "Slow first reconnect per watch."),
             ("iOS Device Logs", "~/Library/Developer/Xcode/iOS Device Logs", "Xcode", .cheap, "doc.text.fill", "Crash logs collected from physical iOS test devices.", "Crash history is cleared."),
@@ -137,8 +149,15 @@ public final class CleanerEngine: ObservableObject {
             ("Playwright Browsers Cache", "~/Library/Caches/ms-playwright", "App Caches", .cheap, "play.desktopcomputer", "Downloaded headless browsers for web testing.", "Re-installs on npx playwright install."),
             ("System & User Logs", "~/Library/Logs", "System", .cheap, "newspaper.fill", "Historical diagnostic logging and crash reports.", "Fresh logs are created automatically."),
 
+            // Real Loss Tier (Explicit user consent required)
             ("CoreSimulator Devices State", "~/Library/Developer/CoreSimulator/Devices", "Simulators", .realLoss, "ipad.and.iphone", "Data, apps, and sandboxes inside iOS Simulator instances.", "App data inside simulators will be erased."),
+            ("Android Emulator System Images", "~/Library/Android/sdk/system-images", "Android / Gradle", .realLoss, "laptopcomputer.and.iphone", "Operating system images for Android emulators.", "Re-download via Android Studio SDK Manager."),
+            ("Android Virtual Devices (AVD)", "~/.android/avd", "Android / Gradle", .realLoss, "iphone", "Created Android virtual device instances and disk state.", "Recreate in Android Studio Device Manager."),
+            ("Ollama Local AI Models", "~/.ollama/models", "AI Models", .realLoss, "brain.head.profile", "Locally downloaded LLM model weights (e.g. Llama, Mistral).", "Re-pull via 'ollama pull <model>'."),
+            ("Hugging Face Hub Cache", "~/.cache/huggingface/hub", "AI Models", .realLoss, "brain.head.profile", "Downloaded machine learning models and datasets.", "Re-downloads upon script run."),
+            ("Docker Desktop VM Disk", "~/Library/Containers/com.docker.docker/Data/vms", "Docker", .realLoss, "shippingbox.fill", "Virtual disk holding container images and volumes.", "Run 'docker system prune -a --volumes' or restart Docker."),
 
+            // Protected Tier (Irreplaceable - NEVER deleted)
             ("Dart Pub Cache", "~/.pub-cache", "Protected", .protected, "lock.shield.fill", "Dart & Flutter pub packages. Breaking offline builds.", "Protected: NEVER deleted."),
             ("Xcode Archives", "~/Library/Developer/Xcode/Archives", "Protected", .protected, "lock.shield.fill", "Source of dSYMs for published App Store releases.", "Protected: NEVER deleted."),
             ("iOS MobileSync Backups", "~/Library/Application Support/MobileSync/Backup", "Protected", .protected, "lock.shield.fill", "Personal iPhone & iPad backup archives.", "Protected: NEVER deleted."),
@@ -146,7 +165,7 @@ public final class CleanerEngine: ObservableObject {
             ("FVM Versions", "~/fvm", "Protected", .protected, "lock.shield.fill", "Cached Flutter Version Manager toolchains.", "Protected: NEVER deleted.")
         ]
 
-        let totalSteps = Double(standardCandidates.count + 2)
+        let totalSteps = Double(standardCandidates.count + 4)
         var step = 0.0
 
         for candidate in standardCandidates {
@@ -178,6 +197,8 @@ public final class CleanerEngine: ObservableObject {
             }
         }
 
+        step += 1.0
+        scanProgress = step / totalSteps
         currentStatus = "Discovering project build folders..."
         let searchPaths = self.projectSearchPaths
         let flutterArtifacts = await Task.detached(priority: .userInitiated) {
@@ -185,6 +206,52 @@ public final class CleanerEngine: ObservableObject {
         }.value
         discovered.append(contentsOf: flutterArtifacts)
 
+        step += 1.0
+        scanProgress = step / totalSteps
+        currentStatus = "Scanning Telegram media cache..."
+        let telegramSize = await Task.detached(priority: .userInitiated) {
+            manager.calculateTelegramCacheSize()
+        }.value
+        if telegramSize > 0 {
+            discovered.append(CleanItem(
+                name: "Telegram Media Cache",
+                path: "TELEGRAM_MEDIA_CACHE",
+                category: "App Caches",
+                tier: .cheap,
+                sizeBytes: telegramSize,
+                isSelected: true,
+                isDeletable: true,
+                explanation: "Cached photos, videos, and stickers. Preserves all accounts & messages.",
+                rebuildNote: "Re-downloads automatically on demand from Telegram cloud.",
+                iconName: "paperplane.fill"
+            ))
+        }
+
+        step += 1.0
+        scanProgress = step / totalSteps
+        currentStatus = "Scanning Xcode simulator runtimes..."
+        let simRuntimes = await Task.detached(priority: .userInitiated) {
+            manager.listSimctlRuntimes()
+        }.value
+        for rt in simRuntimes {
+            discovered.append(CleanItem(
+                name: rt.name,
+                path: "SIM_RUNTIME_\(rt.id)",
+                category: "Simulators",
+                tier: .realLoss,
+                sizeBytes: rt.sizeBytes,
+                isSelected: false,
+                isDeletable: rt.isDeletable,
+                explanation: "Complete simulator OS disk image (\(rt.version), build \(rt.build)).",
+                rebuildNote: "Re-download via Xcode Settings > Platforms.",
+                iconName: "ipad.and.iphone",
+                isSimctlAction: true,
+                simctlCommand: "runtime delete \(rt.id)"
+            ))
+        }
+
+        step += 1.0
+        scanProgress = step / totalSteps
         currentStatus = "Checking simulator health..."
         let simctlResult = await Task.detached(priority: .utility) {
             manager.runCommand("/usr/bin/xcrun", arguments: ["simctl", "list", "devices", "unavailable"])
@@ -240,12 +307,26 @@ public final class CleanerEngine: ObservableObject {
                 _ = await Task.detached(priority: .userInitiated) {
                     if cmd == "delete unavailable" {
                         manager.runCommand("/usr/bin/xcrun", arguments: ["simctl", "delete", "unavailable"])
+                    } else if cmd.hasPrefix("runtime delete ") {
+                        let uuid = String(cmd.dropFirst("runtime delete ".count))
+                        manager.runCommand("/usr/bin/xcrun", arguments: ["simctl", "runtime", "delete", uuid])
                     }
+                }.value
+            } else if targetPath == "TELEGRAM_MEDIA_CACHE" || itemName == "Telegram Media Cache" {
+                _ = await Task.detached(priority: .userInitiated) {
+                    try? manager.clearTelegramMediaCache()
                 }.value
             } else if itemName == "CoreSimulator Devices State" {
                 _ = await Task.detached(priority: .userInitiated) {
                     manager.runCommand("/usr/bin/xcrun", arguments: ["simctl", "shutdown", "all"])
                     manager.runCommand("/usr/bin/xcrun", arguments: ["simctl", "erase", "all"])
+                }.value
+            } else if targetPath.contains("com.docker.docker/Data/vms") {
+                _ = await Task.detached(priority: .userInitiated) {
+                    // Try docker CLI prune if docker command exists
+                    _ = manager.runCommand("/usr/local/bin/docker", arguments: ["system", "prune", "-a", "--volumes", "-f"])
+                    // Clear the VM disk container
+                    try? manager.clearDirectoryContents(at: targetPath)
                 }.value
             } else {
                 _ = await Task.detached(priority: .userInitiated) {

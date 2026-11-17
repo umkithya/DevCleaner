@@ -90,8 +90,108 @@ public struct DiskManager: Sendable {
     /// Reveals a path in Finder
     @MainActor
     public func revealInFinder(at path: String) {
+        if path == "TELEGRAM_MEDIA_CACHE" {
+            let p = ("~/Library/Group Containers/6N38VWS5BX.ru.keepcoder.Telegram/appstore" as NSString).expandingTildeInPath
+            NSWorkspace.shared.selectFile(p, inFileViewerRootedAtPath: "")
+            return
+        }
+        if path.hasPrefix("SIM_RUNTIME_") {
+            let p = "/Library/Developer/CoreSimulator/Volumes"
+            NSWorkspace.shared.selectFile(p, inFileViewerRootedAtPath: "")
+            return
+        }
         let expanded = (path as NSString).expandingTildeInPath
         NSWorkspace.shared.selectFile(expanded, inFileViewerRootedAtPath: "")
+    }
+
+    /// Calculates total Telegram media and animation cache size
+    public func calculateTelegramCacheSize() -> Int64 {
+        let appstoreDir = ("~/Library/Group Containers/6N38VWS5BX.ru.keepcoder.Telegram/appstore" as NSString).expandingTildeInPath
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: appstoreDir) else { return 0 }
+        
+        var total: Int64 = 0
+        guard let items = try? fm.contentsOfDirectory(atPath: appstoreDir) else { return 0 }
+        
+        for item in items {
+            let itemPath = (appstoreDir as NSString).appendingPathComponent(item)
+            if item.hasPrefix("account-") {
+                let mediaPath = (itemPath as NSString).appendingPathComponent("postbox/media")
+                if fm.fileExists(atPath: mediaPath) {
+                    total += calculateSize(at: mediaPath)
+                }
+            } else if item == "trlottie-animations" || item == "temp" || item == "logs" {
+                total += calculateSize(at: itemPath)
+            }
+        }
+        return total
+    }
+
+    /// Safely clears Telegram media caches without touching credentials or message databases
+    public func clearTelegramMediaCache() throws {
+        let appstoreDir = ("~/Library/Group Containers/6N38VWS5BX.ru.keepcoder.Telegram/appstore" as NSString).expandingTildeInPath
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: appstoreDir) else { return }
+        
+        guard let items = try? fm.contentsOfDirectory(atPath: appstoreDir) else { return }
+        for item in items {
+            let itemPath = (appstoreDir as NSString).appendingPathComponent(item)
+            if item.hasPrefix("account-") {
+                let mediaPath = (itemPath as NSString).appendingPathComponent("postbox/media")
+                if fm.fileExists(atPath: mediaPath) {
+                    try? clearDirectoryContents(at: mediaPath)
+                }
+            } else if item == "trlottie-animations" || item == "temp" || item == "logs" {
+                try? clearDirectoryContents(at: itemPath)
+            }
+        }
+    }
+
+    public struct SimRuntimeInfo: Sendable {
+        public let id: String
+        public let name: String
+        public let version: String
+        public let build: String
+        public let sizeBytes: Int64
+        public let isDeletable: Bool
+
+        public init(id: String, name: String, version: String, build: String, sizeBytes: Int64, isDeletable: Bool) {
+            self.id = id
+            self.name = name
+            self.version = version
+            self.build = build
+            self.sizeBytes = sizeBytes
+            self.isDeletable = isDeletable
+        }
+    }
+
+    /// Discovers installed Xcode Simulator Runtimes via simctl
+    public func listSimctlRuntimes() -> [SimRuntimeInfo] {
+        let res = runCommand("/usr/bin/xcrun", arguments: ["simctl", "runtime", "list", "-j"])
+        guard res.code == 0, let data = res.output.data(using: .utf8) else { return [] }
+        
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: [String: Any]] else {
+            return []
+        }
+        
+        var runtimes: [SimRuntimeInfo] = []
+        for (uuid, info) in json {
+            let version = (info["version"] as? String) ?? ""
+            let build = (info["build"] as? String) ?? ""
+            let size = (info["sizeBytes"] as? Int64) ?? 0
+            let deletable = (info["deletable"] as? Bool) ?? true
+            let name = "iOS \(version) (\(build)) Simulator Runtime"
+            
+            runtimes.append(SimRuntimeInfo(
+                id: uuid,
+                name: name,
+                version: version,
+                build: build,
+                sizeBytes: size,
+                isDeletable: deletable
+            ))
+        }
+        return runtimes.sorted { $0.sizeBytes > $1.sizeBytes }
     }
 
     /// Deletes the contents of a directory while preserving the parent directory
