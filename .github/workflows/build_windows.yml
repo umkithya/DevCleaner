@@ -1,0 +1,64 @@
+name: Build Windows Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag to attach the Windows build to'
+        required: true
+        default: 'v1.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Enable Windows Desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Install dependencies
+        working-directory: devcleaner_windows
+        run: flutter pub get
+
+      - name: Build Windows Executable
+        working-directory: devcleaner_windows
+        run: flutter build windows --release
+
+      - name: Archive Windows Package
+        shell: powershell
+        run: |
+          Compress-Archive -Path "devcleaner_windows\build\windows\x64\runner\Release\*" -DestinationPath "DevCleaner-Windows-x64.zip" -Force
+
+      - name: Build Inno Setup Installer (if available)
+        working-directory: devcleaner_windows
+        shell: powershell
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (Test-Path $iscc) {
+            & $iscc setup.iss
+          }
+
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag_name || github.ref_name }}
+          files: |
+            DevCleaner-Windows-x64.zip
+            devcleaner_windows/DevCleaner-Setup.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
