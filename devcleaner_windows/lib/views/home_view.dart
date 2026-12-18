@@ -272,6 +272,7 @@ class _HomeViewState extends State<HomeView> {
       if (_devFilter == 'Safe') return i.tier == CleanTier.free || i.tier == CleanTier.cheap;
       if (_devFilter == 'Free') return i.tier == CleanTier.free;
       if (_devFilter == 'Cheap') return i.tier == CleanTier.cheap;
+      if (_devFilter == 'Real Loss') return i.tier == CleanTier.realLoss;
       if (_devFilter == 'Protected') return i.tier == CleanTier.protected;
       return true;
     }).toList();
@@ -285,7 +286,7 @@ class _HomeViewState extends State<HomeView> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final f in ['All', 'Safe', 'Free', 'Cheap', 'Protected'])
+                for (final f in ['All', 'Safe', 'Free', 'Cheap', 'Real Loss', 'Protected'])
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: FilterChip(

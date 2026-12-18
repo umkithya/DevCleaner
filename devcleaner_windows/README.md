@@ -10,18 +10,28 @@ Designed specifically for Windows developers working with **Visual Studio, Andro
 
 1. **🛠 Windows Dev Caches (Safety Tiers)**
    - **🟢 Free Tier (Silent Rebuild)**:
-     - Gradle caches (`%USERPROFILE%\.gradle\caches`)
-     - NuGet package cache (`%USERPROFILE%\.nuget\packages`)
-     - Pip cache (`%LOCALAPPDATA%\pip\cache`)
-     - npm & Yarn caches (`%APPDATA%\npm-cache`, `%LOCALAPPDATA%\Yarn\Cache`)
+     - Python UV cache (`%LOCALAPPDATA%\uv\cache`) & Pip cache (`%LOCALAPPDATA%\pip\cache`)
+     - Dart Analysis Server cache (`%LOCALAPPDATA%\.dartServer`)
+     - Gradle caches (`%USERPROFILE%\.gradle\caches`) & Android tools cache (`%USERPROFILE%\.android\cache`)
+     - NuGet package & HTTP caches (`%USERPROFILE%\.nuget\packages`, `%LOCALAPPDATA%\NuGet\v3-cache`)
+     - npm, Yarn, pnpm, and node-gyp caches
      - Project `build\` and `.dart_tool\` folders (in `C:\Projects`, `%USERPROFILE%\Projects`, etc.)
      - Windows temporary files (`%TEMP%`)
    - **🟠 Cheap Tier (Rebuilds on first use)**:
+     - Telegram Desktop media cache (`%APPDATA%\Telegram Desktop\tdata\user_data*`, preserves login sessions)
+     - VS Code Workspace Storage & CachedData (`%APPDATA%\Code\User\workspaceStorage`)
+     - Claude Desktop cache (`%APPDATA%\Claude\Cache`)
+     - Playwright headless browsers (`%LOCALAPPDATA%\ms-playwright`)
+     - Chrome & Edge browser caches
      - Visual Studio Component Cache (`%LOCALAPPDATA%\Microsoft\VisualStudio\Packages`)
      - Windows user-mode crash dumps (`%LOCALAPPDATA%\CrashDumps`)
+   - **🔴 Real Loss Tier (Explicit user consent required)**:
+     - Android Emulator System Images (`%LOCALAPPDATA%\Android\Sdk\system-images`) & AVDs (`%USERPROFILE%\.android\avd`)
+     - Ollama Local AI Models (`%USERPROFILE%\.ollama\models`) & Hugging Face Hub cache (`%USERPROFILE%\.cache\huggingface\hub`)
+     - Docker Desktop WSL2 disk (`%LOCALAPPDATA%\Docker\wsl`)
    - **🔒 Protected Tier (Display only, NEVER deleted)**:
-     - Dart Pub Cache (`%LOCALAPPDATA%\Pub\Cache` or `%USERPROFILE%\.pub-cache`)
-     - Flutter SDK toolchain
+     - Dart Pub Cache (`%LOCALAPPDATA%\Pub\Cache`)
+     - Flutter SDK & FVM toolchains (`%USERPROFILE%\flutter`, `%USERPROFILE%\fvm`)
 
 2. **📦 Installed Applications Finder**
    - Scans `C:\Program Files`, `C:\Program Files (x86)`, and `%LOCALAPPDATA%\Programs`.

@@ -1,5 +1,5 @@
 #define MyAppName "DevCleaner"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "umkithya"
 #define MyAppURL "https://github.com/umkithya/DevCleaner"
 #define MyAppExeName "DevCleaner.exe"

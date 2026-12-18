@@ -27,4 +27,32 @@ void main() {
     expect(item.formattedSize, '500 MB');
     expect(item.isDeletable, isTrue);
   });
+
+  test('Real Loss and Protected tiers behave as expected', () {
+    final realLossItem = CleanItem(
+      id: 'ollama',
+      name: 'Ollama Local AI Models',
+      path: r'C:\Users\dev\.ollama\models',
+      category: 'AI Models',
+      tier: CleanTier.realLoss,
+      sizeBytes: 7 * 1024 * 1024 * 1024,
+      isSelected: false,
+      isDeletable: true,
+    );
+    final protectedItem = CleanItem(
+      id: 'pub-cache',
+      name: 'Dart Pub Cache',
+      path: r'C:\Users\dev\AppData\Local\Pub\Cache',
+      category: 'Protected',
+      tier: CleanTier.protected,
+      sizeBytes: 2 * 1024 * 1024 * 1024,
+      isSelected: false,
+      isDeletable: false,
+    );
+
+    expect(realLossItem.tier, CleanTier.realLoss);
+    expect(realLossItem.isSelected, isFalse);
+    expect(realLossItem.formattedSize, '7.0 GB');
+    expect(protectedItem.isDeletable, isFalse);
+  });
 }

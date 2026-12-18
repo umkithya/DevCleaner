@@ -114,6 +114,24 @@ class PlatformDiskService {
         ? [
             // Windows Free Tier
             {
+              'name': 'Python UV Cache',
+              'path': p.join(localAppData, 'uv', 'cache'),
+              'category': 'Python',
+              'tier': CleanTier.free,
+              'icon': Icons.terminal_rounded,
+              'explanation': 'Cached Python packages and wheels from uv.',
+              'rebuild': 'Silently rebuilds upon uv pip/run.'
+            },
+            {
+              'name': 'Dart Analysis Server Cache',
+              'path': p.join(localAppData, '.dartServer'),
+              'category': 'Flutter / Dart',
+              'tier': CleanTier.free,
+              'icon': Icons.handyman_rounded,
+              'explanation': 'AST indexes and symbol caches for Dart & Flutter.',
+              'rebuild': 'Silently re-indexes on project open.'
+            },
+            {
               'name': 'Gradle Caches',
               'path': p.join(userHome, '.gradle', 'caches'),
               'category': 'Android / Gradle',
@@ -123,6 +141,15 @@ class PlatformDiskService {
               'rebuild': 'Automatically re-downloads dependencies on next build.'
             },
             {
+              'name': 'Android Tools Cache',
+              'path': p.join(userHome, '.android', 'cache'),
+              'category': 'Android / Gradle',
+              'tier': CleanTier.free,
+              'icon': Icons.terminal_rounded,
+              'explanation': 'Temporary Android SDK and emulator cache.',
+              'rebuild': 'Silently recreates on emulator launch.'
+            },
+            {
               'name': 'NuGet Package Cache',
               'path': p.join(userHome, '.nuget', 'packages'),
               'category': '.NET / C#',
@@ -130,6 +157,15 @@ class PlatformDiskService {
               'icon': Icons.layers_rounded,
               'explanation': 'Cached NuGet package assemblies and tools.',
               'rebuild': 'Re-downloads upon dotnet restore.'
+            },
+            {
+              'name': 'NuGet HTTP Cache',
+              'path': p.join(localAppData, 'NuGet', 'v3-cache'),
+              'category': '.NET / C#',
+              'tier': CleanTier.free,
+              'icon': Icons.layers_rounded,
+              'explanation': 'Cached NuGet v3 HTTP query responses.',
+              'rebuild': 'Re-downloads silently during restore.'
             },
             {
               'name': 'Pip Package Cache',
@@ -146,7 +182,16 @@ class PlatformDiskService {
               'category': 'Node.js',
               'tier': CleanTier.free,
               'icon': Icons.javascript_rounded,
-              'explanation': 'Cached tarballs from npm registry.',
+              'explanation': 'Cached tarballs from npm registry (Roaming).',
+              'rebuild': 'Re-downloads packages silently on npm install.'
+            },
+            {
+              'name': 'npm Local Cache',
+              'path': p.join(localAppData, 'npm-cache'),
+              'category': 'Node.js',
+              'tier': CleanTier.free,
+              'icon': Icons.javascript_rounded,
+              'explanation': 'Cached tarballs from npm registry (Local).',
               'rebuild': 'Re-downloads packages silently on npm install.'
             },
             {
@@ -159,6 +204,24 @@ class PlatformDiskService {
               'rebuild': 'Re-downloads on yarn install.'
             },
             {
+              'name': 'pnpm Store Cache',
+              'path': p.join(localAppData, 'pnpm', 'store'),
+              'category': 'Node.js',
+              'tier': CleanTier.free,
+              'icon': Icons.data_object_rounded,
+              'explanation': 'Content-addressable pnpm package store.',
+              'rebuild': 'Re-downloads on pnpm install.'
+            },
+            {
+              'name': 'node-gyp Cache',
+              'path': p.join(localAppData, 'node-gyp', 'Cache'),
+              'category': 'Node.js',
+              'tier': CleanTier.free,
+              'icon': Icons.data_object_rounded,
+              'explanation': 'Native C++ headers for Node.js native addons.',
+              'rebuild': 'Re-downloads when rebuilding native packages.'
+            },
+            {
               'name': 'Windows Temp Files',
               'path': tempDir,
               'category': 'System',
@@ -168,6 +231,60 @@ class PlatformDiskService {
               'rebuild': 'Fresh temporary files are created automatically.'
             },
             // Windows Cheap Tier
+            {
+              'name': 'VS Code Workspace Storage',
+              'path': p.join(appData, 'Code', 'User', 'workspaceStorage'),
+              'category': 'App Caches',
+              'tier': CleanTier.cheap,
+              'icon': Icons.code_rounded,
+              'explanation': 'Cached workspace states, editor indexes, and search cache.',
+              'rebuild': 'Silently re-indexes on workspace open.'
+            },
+            {
+              'name': 'VS Code Cached Data',
+              'path': p.join(appData, 'Code', 'CachedData'),
+              'category': 'App Caches',
+              'tier': CleanTier.cheap,
+              'icon': Icons.code_rounded,
+              'explanation': 'Compiled V8 code caches for VS Code extensions.',
+              'rebuild': 'Regenerates automatically on launch.'
+            },
+            {
+              'name': 'Claude Desktop Cache',
+              'path': p.join(appData, 'Claude', 'Cache'),
+              'category': 'App Caches',
+              'tier': CleanTier.cheap,
+              'icon': Icons.chat_bubble_rounded,
+              'explanation': 'Cached conversation assets and desktop app cache.',
+              'rebuild': 'Re-downloads on app open.'
+            },
+            {
+              'name': 'Playwright Browsers Cache',
+              'path': p.join(localAppData, 'ms-playwright'),
+              'category': 'App Caches',
+              'tier': CleanTier.cheap,
+              'icon': Icons.web_rounded,
+              'explanation': 'Downloaded headless browsers for automated testing.',
+              'rebuild': 'Re-installs on npx playwright install.'
+            },
+            {
+              'name': 'Chrome Browser Cache',
+              'path': p.join(localAppData, 'Google', 'Chrome', 'User Data', 'Default', 'Cache'),
+              'category': 'App Caches',
+              'tier': CleanTier.cheap,
+              'icon': Icons.public_rounded,
+              'explanation': 'Cached web pages, images, and script assets.',
+              'rebuild': 'Re-downloads during browsing.'
+            },
+            {
+              'name': 'Edge Browser Cache',
+              'path': p.join(localAppData, 'Microsoft', 'Edge', 'User Data', 'Default', 'Cache'),
+              'category': 'App Caches',
+              'tier': CleanTier.cheap,
+              'icon': Icons.public_rounded,
+              'explanation': 'Cached web pages, images, and script assets.',
+              'rebuild': 'Re-downloads during browsing.'
+            },
             {
               'name': 'Visual Studio Component Cache',
               'path': p.join(localAppData, 'Microsoft', 'VisualStudio', 'Packages'),
@@ -186,6 +303,52 @@ class PlatformDiskService {
               'explanation': 'User-mode crash dump memory files.',
               'rebuild': 'Cleared diagnostic reports.'
             },
+            // Windows Real Loss Tier
+            {
+              'name': 'Android Emulator System Images',
+              'path': p.join(localAppData, 'Android', 'Sdk', 'system-images'),
+              'category': 'Android / Gradle',
+              'tier': CleanTier.realLoss,
+              'icon': Icons.phone_android_rounded,
+              'explanation': 'Operating system images for Android emulators.',
+              'rebuild': 'Re-download via Android Studio SDK Manager.'
+            },
+            {
+              'name': 'Android Virtual Devices (AVD)',
+              'path': p.join(userHome, '.android', 'avd'),
+              'category': 'Android / Gradle',
+              'tier': CleanTier.realLoss,
+              'icon': Icons.phone_android_rounded,
+              'explanation': 'Created Android virtual device instances and disk state.',
+              'rebuild': 'Recreate in Android Studio Device Manager.'
+            },
+            {
+              'name': 'Ollama Local AI Models',
+              'path': p.join(userHome, '.ollama', 'models'),
+              'category': 'AI Models',
+              'tier': CleanTier.realLoss,
+              'icon': Icons.psychology_rounded,
+              'explanation': 'Locally downloaded LLM model weights (Llama, Mistral, etc.).',
+              'rebuild': 'Re-pull via "ollama pull <model>".'
+            },
+            {
+              'name': 'Hugging Face Hub Cache',
+              'path': p.join(userHome, '.cache', 'huggingface', 'hub'),
+              'category': 'AI Models',
+              'tier': CleanTier.realLoss,
+              'icon': Icons.psychology_rounded,
+              'explanation': 'Downloaded machine learning models and datasets.',
+              'rebuild': 'Re-downloads upon script run.'
+            },
+            {
+              'name': 'Docker Desktop WSL Data',
+              'path': p.join(localAppData, 'Docker', 'wsl'),
+              'category': 'Docker',
+              'tier': CleanTier.realLoss,
+              'icon': Icons.inventory_2_rounded,
+              'explanation': 'WSL2 virtual disk holding Docker images and volumes.',
+              'rebuild': 'Run "docker system prune -a --volumes" or restart Docker.'
+            },
             // Windows Protected Tier
             {
               'name': 'Dart Pub Cache',
@@ -203,6 +366,15 @@ class PlatformDiskService {
               'tier': CleanTier.protected,
               'icon': Icons.lock_rounded,
               'explanation': 'Flutter framework toolchain.',
+              'rebuild': 'Protected: NEVER deleted.'
+            },
+            {
+              'name': 'FVM Versions',
+              'path': p.join(userHome, 'fvm'),
+              'category': 'Protected',
+              'tier': CleanTier.protected,
+              'icon': Icons.lock_rounded,
+              'explanation': 'Cached Flutter Version Manager toolchains.',
               'rebuild': 'Protected: NEVER deleted.'
             },
           ]
@@ -347,8 +519,97 @@ class PlatformDiskService {
       } catch (_) {}
     }
 
+    // Telegram Desktop Media Cache (preserves login session & databases)
+    final telegramSize = await calculateTelegramCacheSize();
+    if (telegramSize > 0) {
+      items.add(CleanItem(
+        id: 'TELEGRAM_MEDIA_CACHE',
+        name: 'Telegram Media Cache',
+        path: 'TELEGRAM_MEDIA_CACHE',
+        category: 'App Caches',
+        tier: CleanTier.cheap,
+        sizeBytes: telegramSize,
+        isSelected: true,
+        isDeletable: true,
+        explanation: 'Cached photos, videos, and stickers. Preserves all accounts & messages.',
+        rebuildNote: 'Re-downloads automatically on demand from Telegram cloud.',
+        icon: Icons.send_rounded,
+      ));
+    }
+
     items.sort((a, b) => b.sizeBytes.compareTo(a.sizeBytes));
     return items;
+  }
+
+  List<String> _telegramCacheDirectories() {
+    if (isWindows) {
+      final tdata = p.join(appData, 'Telegram Desktop', 'tdata');
+      final dir = Directory(tdata);
+      if (!dir.existsSync()) return [];
+      final dirs = <String>[];
+      try {
+        for (final entity in dir.listSync(followLinks: false)) {
+          if (entity is Directory) {
+            final name = p.basename(entity.path);
+            if (name.startsWith('user_data') || name == 'temp' || name == 'emoji') {
+              dirs.add(entity.path);
+            }
+          }
+        }
+      } catch (_) {}
+      return dirs;
+    } else {
+      final appstore = p.join(
+        userHome,
+        'Library',
+        'Group Containers',
+        '6N38VWS5BX.ru.keepcoder.Telegram',
+        'appstore',
+      );
+      final dir = Directory(appstore);
+      if (!dir.existsSync()) return [];
+      final dirs = <String>[];
+      try {
+        for (final entity in dir.listSync(followLinks: false)) {
+          if (entity is Directory) {
+            final name = p.basename(entity.path);
+            if (name.startsWith('account-')) {
+              final mediaPath = p.join(entity.path, 'postbox', 'media');
+              if (Directory(mediaPath).existsSync()) {
+                dirs.add(mediaPath);
+              }
+            } else if (name == 'trlottie-animations' || name == 'temp' || name == 'logs') {
+              dirs.add(entity.path);
+            }
+          }
+        }
+      } catch (_) {}
+      return dirs;
+    }
+  }
+
+  /// Calculates Telegram media cache size without touching login data
+  Future<int> calculateTelegramCacheSize() async {
+    int total = 0;
+    for (final dirPath in _telegramCacheDirectories()) {
+      total += await calculateDirectorySize(dirPath);
+    }
+    return total;
+  }
+
+  /// Clears Telegram media cache directories while preserving session data
+  Future<void> clearTelegramMediaCache() async {
+    for (final dirPath in _telegramCacheDirectories()) {
+      final dir = Directory(dirPath);
+      if (!await dir.exists()) continue;
+      try {
+        await for (final sub in dir.list(followLinks: false)) {
+          try {
+            await sub.delete(recursive: true);
+          } catch (_) {}
+        }
+      } catch (_) {}
+    }
   }
 
   /// Scans installed applications
@@ -478,6 +739,15 @@ class PlatformDiskService {
 
   /// Cleans an item
   Future<void> cleanItem(CleanItem item) async {
+    if (item.path == 'TELEGRAM_MEDIA_CACHE') {
+      await clearTelegramMediaCache();
+      return;
+    }
+    if (isWindows && item.path.endsWith(p.join('Docker', 'wsl'))) {
+      try {
+        await Process.run('docker', ['system', 'prune', '-a', '--volumes', '-f']);
+      } catch (_) {}
+    }
     final dir = Directory(item.path);
     if (await dir.exists()) {
       try {
@@ -502,10 +772,21 @@ class PlatformDiskService {
 
   /// Opens the file or folder in File Explorer / Finder
   void openInFileManager(String path) {
+    final resolvedPath = path == 'TELEGRAM_MEDIA_CACHE'
+        ? (isWindows
+            ? p.join(appData, 'Telegram Desktop', 'tdata')
+            : p.join(
+                userHome,
+                'Library',
+                'Group Containers',
+                '6N38VWS5BX.ru.keepcoder.Telegram',
+                'appstore',
+              ))
+        : path;
     if (isWindows) {
-      Process.run('explorer.exe', ['/select,', path]);
+      Process.run('explorer.exe', ['/select,', resolvedPath]);
     } else {
-      Process.run('open', ['-R', path]);
+      Process.run('open', ['-R', resolvedPath]);
     }
   }
 }
